@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Lịch Sử 12 - Phần Trắc Nghiệm Đúng/Sai</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+            --correct: #16a34a;
+            --correct-bg: #dcfce7;
+            --wrong: #dc2626;
+            --wrong-bg: #fee2e2;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            margin: 0 0 8px 0;
+            font-size: 1.5rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+        }
+
+        button.secondary {
+            background: #64748b;
+        }
+
+        button.secondary:hover {
+            background: #475569;
+        }
+
+        .section-title {
+            background: #e2e8f0;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin: 28px 0 16px 0;
+            color: #0f172a;
+        }
+
+        .question-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .question-title {
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 1.05rem;
+            color: #0f172a;
+        }
+
+        .passage {
+            background: #f1f5f9;
+            border-left: 4px solid var(--primary);
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            font-size: 0.96rem;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .tf-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .tf-table th, .tf-table td {
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            text-align: left;
+        }
+
+        .tf-table th {
+            background-color: #f8fafc;
+            text-align: center;
+        }
+
+        .tf-table td.center {
+            text-align: center;
+            width: 65px;
+        }
+
+        .tf-table input[type="radio"] {
+            transform: scale(1.2);
+            cursor: pointer;
+        }
+
+        .correct-answer {
+            background-color: var(--correct-bg) !important;
+            color: #14532d;
+            font-weight: 600;
+        }
+
+        .wrong-answer {
+            background-color: var(--wrong-bg) !important;
+            color: #7f1d1d;
+        }
+
+        .ans-tag {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .tag-true {
+            background: #16a34a;
+            color: white;
+        }
+
+        .tag-false {
+            background: #dc2626;
+            color: white;
+        }
+
+        .feedback-note {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 0.93rem;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            display: none;
+        }
+
+        .score-board {
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            background: #1e293b;
+            color: white;
+            padding: 14px 20px;
+            border-radius: 10px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>ÔN TẬP LỊCH SỬ 12 - PHẦN TRẮC NGHIỆM ĐÚNG / SAI</h1>
+        <p>Tổng hợp đầy đủ 9 câu Đúng/Sai (Bài 3, Bài 4, Bài 5) — Có chấm điểm & hiện đáp án</p>
+    </header>
+
+    <div id="scoreBoard" class="score-board">
+        <span id="scoreText">Kết quả: 0/36 ý đúng</span>
+        <button onclick="resetQuiz()" class="secondary">Làm lại</button>
+    </div>
+
+    <div class="controls">
+        <button onclick="shuffleQuiz()">Xáo trộn thứ tự câu</button>
+        <button onclick="submitQuiz()">Nộp bài & Hiện đáp án</button>
+    </div>
+
+    <div id="quizContainer"></div>
+
+    <div class="controls" style="margin-top: 24px;">
+        <button onclick="submitQuiz()" style="padding: 14px 32px; font-size: 1.1rem;">Nộp bài & Hiện đáp án</button>
+    </div>
+</div>
+
+<script>
+    const tfQuizData = [
+        // ================= BÀI 3 =================
+        {
+            topic: "CHỦ ĐỀ 1 - BÀI 3: TRẬT TỰ THẾ GIỚI SAU CHIẾN TRANH LẠNH",
+            title: "Câu 1 (Bài 3): Xu hướng phát triển của thế giới sau Chiến tranh lạnh",
+            passage: "Tóm tắt nội dung: Thế giới đang vận động nhanh chóng theo hướng đa cực, nhưng cục diện đa cực hoàn chỉnh vẫn đang trong giai đoạn quá độ kéo dài vài thập niên. Điểm mới nổi bật của quá trình chuyển dịch này là không thông qua chiến tranh thế giới như trước, và thế giới đang ở trạng thái 'một siêu cường, nhiều cường quốc' (Mỹ, EU, Nhật Bản, Nga, Trung Quốc).",
+            statements: [
+                { text: "a) Sau khi Chiến tranh lạnh kết thúc, quan hệ quốc tế chuyển dịch theo xu thế đa cực.", answer: true },
+                { text: "b) Trật tự thế giới đa cực đã định hình hoàn chỉnh ngay lập tức để thay thế trật tự đơn cực.", answer: false },
+                { text: "c) Một điểm mới của trật tự đang hình thành là vị thế quốc gia dựa chủ yếu vào tiềm lực kinh tế.", answer: true },
+                { text: "d) Trật tự đa cực có điểm tương đồng với các trật tự trước ở chỗ đều được thiết lập sau các cuộc chiến tranh thế giới.", answer: false }
+            ],
+            explanation: "a) Đúng. b) Sai vì cục diện đa cực chưa hẳn đã hình thành mà đang trong thời kỳ quá độ. c) Đúng vì sức mạnh tổng hợp lấy kinh tế làm trọng tâm. d) Sai vì tư liệu nêu rõ đặc điểm mới quan trọng nhất là 'không trải qua chiến tranh như các cục diện trước kia'."
+        },
+        {
+            topic: "CHỦ ĐỀ 1 - BÀI 3: TRẬT TỰ THẾ GIỚI SAU CHIẾN TRANH LẠNH",
+            title: "Câu 2 (Bài 3): Các nhân tố làm xói mòn Trật tự hai cực I-an-ta",
+            passage: "Tóm tắt nội dung: Trong hơn 40 năm tồn tại, trật tự hai cực I-an-ta dần suy yếu bởi nhiều biến động: thắng lợi của cách mạng Trung Quốc (1949) tạo ra một bước đột phá ngoài sự khống chế của Mỹ; sự trỗi dậy mạnh mẽ của kinh tế Tây Âu (cùng sự ra đời của EEC) và Nhật Bản cạnh tranh gay gắt với Mỹ; cùng thắng lợi của phong trào giải phóng dân tộc làm thay đổi bản đồ chính trị khu vực Á - Phi - Mỹ Latinh.",
+            statements: [
+                { text: "a) Thắng lợi của cách mạng Trung Quốc (1949) đã tác động mạnh mẽ, làm lung lay trật tự hai cực I-an-ta do Liên Xô và Mỹ chi phối.", answer: true },
+                { text: "b) Mối quan hệ giữa Nhật Bản, Tây Âu với Mỹ chuyển dần từ đối đầu sang đồng minh chiến lược.", answer: false },
+                { text: "c) Sự ra đời của các quốc gia độc lập ở châu Á góp phần làm xói mòn trật tự hai cực I-an-ta.", answer: true },
+                { text: "d) Sự phát triển kinh tế vượt bậc của Tây Âu là nguyên nhân chủ quan mang tính quyết định làm giảm ảnh hưởng của Mỹ tại châu Âu.", answer: true }
+            ],
+            explanation: "a) Đúng. b) Sai vì quan hệ của Nhật Bản, Tây Âu với Mỹ chuyển từ đồng minh sang cạnh tranh gay gắt. c) Đúng. d) Đúng (sự vươn lên nội tại của Tây Âu là yếu tố chủ quan đẩy lùi tầm ảnh hưởng của Mỹ)."
+        },
+
+        // ================= BÀI 4 =================
+        {
+            topic: "CHỦ ĐỀ 2 - BÀI 4: SỰ RA ĐỜI VÀ PHÁT TRIỂN CỦA ASEAN",
+            title: "Câu 3 (Bài 4): Tuyên bố Băng Cốc (8-8-1967)",
+            passage: "Tóm tắt nội dung: Văn kiện khẳng định sự tồn tại của các mối quan tâm chung giữa các quốc gia Đông Nam Á, nhu cầu tăng cường đoàn kết và hợp tác khu vực nhằm thúc đẩy tăng trưởng kinh tế, tiến bộ xã hội, phát triển văn hóa và giữ vững hòa bình, ổn định khu vực, không chấp nhận sự can thiệp từ bên ngoài dưới mọi hình thức.",
+            statements: [
+                { text: "a) Tuyên bố Băng Cốc là văn kiện được thông qua sau khi ASEAN đã thành lập và đi vào hoạt động ổn định.", answer: false },
+                { text: "b) Văn kiện cho thấy một trong những mục tiêu cốt lõi của ASEAN là thúc đẩy sự hợp tác giữa các nước thành viên.", answer: true },
+                { text: "c) Tuyên bố Băng Cốc giữ vai trò là Hiến chương chính thức của ASEAN từ năm 1967 đến năm 2008.", answer: false },
+                { text: "d) Đây là văn bản pháp lý quy định ASEAN hiện nay hoạt động như một liên minh quân sự khu vực.", answer: false }
+            ],
+            explanation: "a) Sai vì Tuyên bố Băng Cốc chính là văn kiện khai sinh ra ASEAN (8/8/1967). b) Đúng. c) Sai vì đến năm 2007 ASEAN mới thông qua Hiến chương (có hiệu lực năm 2008). d) Sai vì ASEAN là tổ chức hợp tác khu vực, không phải liên minh quân sự."
+        },
+        {
+            topic: "CHỦ ĐỀ 2 - BÀI 4: SỰ RA ĐỜI VÀ PHÁT TRIỂN CỦA ASEAN",
+            title: "Câu 4 (Bài 4): Tuyên bố về khu vực hòa bình, tự do và trung lập (ZOPFAN - 1971)",
+            passage: "Tóm tắt nội dung: Các nước Đông Nam Á bày tỏ quyết tâm thực hiện những nỗ lực cần thiết ban đầu để đảm bảo Đông Nam Á được công nhận và tôn trọng là một khu vực hòa bình, tự do và trung lập, không có sự can thiệp dưới bất kỳ hình thức nào của các cường quốc bên ngoài; đồng thời mở rộng hợp tác để tăng cường sức mạnh đoàn kết.",
+            statements: [
+                { text: "a) Đoạn tư liệu đề cập đến chủ trương xây dựng Đông Nam Á thành khu vực hòa bình, tự do và trung lập.", answer: true },
+                { text: "b) Nội dung tuyên bố nhấn mạnh ASEAN kiên quyết không chấp nhận sự can thiệp của các nước ngoài khu vực.", answer: true },
+                { text: "c) Văn kiện này giữ vai trò quyết định duy nhất giúp duy trì hòa bình, thống nhất tại Đông Nam Á.", answer: false },
+                { text: "d) Tinh thần của Tuyên bố về khu vực hòa bình, tự do và trung lập vẫn còn nguyên giá trị đối với ASEAN hiện nay.", answer: true }
+            ],
+            explanation: "a) Đúng. b) Đúng. c) Sai vì văn kiện chỉ là 'những cố gắng cần thiết bước đầu', không phải yếu tố 'quyết định' hoàn toàn. d) Đúng."
+        },
+        {
+            topic: "CHỦ ĐỀ 2 - BÀI 4: SỰ RA ĐỜI VÀ PHÁT TRIỂN CỦA ASEAN",
+            title: "Câu 5 (Bài 4): Quá trình thành lập tổ chức ASEAN (1967)",
+            passage: "Tóm tắt nội dung: Đầu thập niên 1960, một số tổ chức tiền thân được thành lập như Hiệp hội Đông Nam Á - ASA (1961) và MAPHILINDO (1963), nhưng sớm tan rã do bất đồng song phương. Sau quá trình thảo luận, ngày 8/8/1967 tại Băng Cốc (Thái Lan), Ngoại trưởng 5 nước (In-đô-nê-xi-a, Ma-lai-xi-a, Phi-líp-pin, Xin-ga-po, Thái Lan) đã ký Tuyên bố ASEAN thành lập tổ chức này.",
+            statements: [
+                { text: "a) Tiền thân của tổ chức ASEAN là Hiệp hội Đông Nam Á (ASA) và tổ chức MAPHILINDO.", answer: true },
+                { text: "b) Ngay sau khi thành lập năm 1967, tổ chức ASEAN đã gặp phải nhiều bất đồng nghiêm trọng dẫn đến tan rã.", answer: false },
+                { text: "c) ASEAN chính thức ra đời vào năm 1967 với 5 quốc gia thành viên sáng lập ban đầu.", answer: true },
+                { text: "d) ASEAN được thành lập trong bối cảnh Mỹ đang tiến hành cuộc chiến tranh xâm lược Việt Nam ở quy mô lớn.", answer: true }
+            ],
+            explanation: "a) Đúng. b) Sai vì tổ chức gặp bất đồng rồi tan rã là ASA và MAPHILINDO, không phải ASEAN. c) Đúng. d) Đúng (năm 1967 là đỉnh điểm chiến tranh cục bộ của Mỹ ở miền Nam Việt Nam)."
+        },
+        {
+            topic: "CHỦ ĐỀ 2 - BÀI 4: SỰ RA ĐỜI VÀ PHÁT TRIỂN CỦA ASEAN",
+            title: "Câu 6 (Bài 4): Bối cảnh lịch sử ra đời của ASEAN",
+            passage: "Tóm tắt nội dung: Sau Thế chiến II, xu thế khu vực hóa ngày càng phổ biến. Các nước Đông Nam Á có nhu cầu hợp tác để phát triển kinh tế - xã hội và tạo sức mạnh tập thể nhằm ứng phó với sự cạnh tranh ảnh hưởng của các cường quốc trong Chiến tranh lạnh. Nửa sau thập niên 1960, quan hệ giữa các nước trong khu vực có nhiều chuyển biến thuận lợi để hợp tác.",
+            statements: [
+                { text: "a) Sự hình thành tổ chức liên kết khu vực ở Đông Nam Á chịu tác động từ xu thế khu vực hóa trên thế giới.", answer: true },
+                { text: "b) Tiền thân của ASEAN là hai tổ chức khu vực: Hiệp hội Đông Nam Á và MAPHILINDO.", answer: true },
+                { text: "c) ASEAN ra đời trong bối cảnh các nước lớn đang tìm cách gia tăng ảnh hưởng vào khu vực Đông Nam Á.", answer: true },
+                { text: "d) Mục đích chính khi các nước Đông Nam Á lập ra ASEAN là để tranh giành tầm ảnh hưởng với các siêu cường.", answer: false }
+            ],
+            explanation: "a) Đúng. b) Đúng. c) Đúng. d) Sai vì mục đích là 'ứng phó với sự tranh giành ảnh hưởng' và 'cùng phát triển kinh tế, xã hội', không phải đi tranh giành ảnh hưởng với nước lớn."
+        },
+
+        // ================= BÀI 5 =================
+        {
+            topic: "CHỦ ĐỀ 2 - BÀI 5: CỘNG ĐỒNG ASEAN: TỪ Ý TƯỞNG ĐẾN HIỆN THỰC",
+            title: "Câu 7 (Bài 5): Văn kiện Tầm nhìn ASEAN 2020 (1997)",
+            passage: "Tóm tắt nội dung: Văn kiện xác định mục tiêu đến năm 2020 sẽ kiến tạo một Đông Nam Á hòa bình, ổn định, nơi các nguyên nhân xung đột được loại bỏ nhờ thượng tôn pháp luật và công lý; toàn bộ khu vực trở thành một Cộng đồng ASEAN gắn kết chặt chẽ, nhận thức rõ lịch sử và di sản văn hóa chung.",
+            statements: [
+                { text: "a) Tầm nhìn ASEAN 2020 hướng tới mục tiêu xây dựng một khu vực ASEAN hòa bình và ổn định.", answer: true },
+                { text: "b) Theo kế hoạch thực tế, phải đến đúng năm 2020 thì ASEAN mới chính thức chuyển mình thành Cộng đồng ASEAN.", answer: false },
+                { text: "c) Mọi nguyên nhân gây xung đột tại Đông Nam Á đã bị xóa bỏ hoàn toàn sau khi thực hiện Tầm nhìn 2020.", answer: false },
+                { text: "d) Tầm nhìn ASEAN 2020 định hướng xây dựng một Cộng đồng ASEAN gắn bó trên nền tảng bản sắc chung khu vực.", answer: true }
+            ],
+            explanation: "a) Đúng. b) Sai vì Cộng đồng ASEAN chính thức thành lập sớm hơn, vào ngày 31/12/2015. c) Sai vì thực tế khu vực vẫn còn tiềm ẩn một số tranh chấp và bất ổn cục bộ. d) Đúng."
+        },
+        {
+            topic: "CHỦ ĐỀ 2 - BÀI 5: CỘNG ĐỒNG ASEAN: TỪ Ý TƯỞNG ĐẾN HIỆN THỰC",
+            title: "Câu 8 (Bài 5): Hội nghị cấp cao ASEAN lần thứ 10 và quan hệ đối ngoại",
+            passage: "Tóm tắt nội dung: Hội nghị ASEAN-10 (lần đầu tiên Lào đăng cai) diễn ra trong bối cảnh khu vực còn nhiều thách thức về kinh tế, an ninh - chính trị (vấn đề Myanmar, bất ổn ở miền Nam Thái Lan, khủng bố ở Philippines, Indonesia, Malaysia) cùng sự cạnh tranh ảnh hưởng của các nước lớn (Trung Quốc, Nhật Bản, Nga, Ấn Độ). Hội nghị đã thông qua 35 văn kiện, bao gồm các thỏa thuận hướng tới Khu vực Mậu dịch Tự do ASEAN - Trung Quốc (CAFTA) năm 2010.",
+            statements: [
+                { text: "a) ASEAN là tổ chức hợp tác bao gồm nhiều quốc gia có trình độ phát triển kinh tế - xã hội không đồng đều.", answer: true },
+                { text: "b) Trong tiến trình phát triển, ASEAN vẫn phải đối mặt với những khó khăn và bất ổn về kinh tế, chính trị - an ninh ở một số thành viên.", answer: true },
+                { text: "c) Việc nhiều đối tác lớn tham dự Hội nghị ASEAN-10 phản ánh xu hướng đa phương hóa trong quan hệ đối ngoại của ASEAN.", answer: true },
+                { text: "d) Tiến trình xây dựng Khu vực Mậu dịch Tự do ASEAN - Trung Quốc (CAFTA) thuộc trụ cột Cộng đồng Chính trị - An ninh ASEAN.", answer: false }
+            ],
+            explanation: "a) Đúng. b) Đúng. c) Đúng. d) Sai vì Khu vực Mậu dịch Tự do (CAFTA) thuộc lĩnh vực hợp tác kinh tế (Cộng đồng Kinh tế ASEAN - AEC)."
+        },
+        {
+            topic: "CHỦ ĐỀ 2 - BÀI 5: CỘNG ĐỒNG ASEAN: TỪ Ý TƯỞNG ĐẾN HIỆN THỰC",
+            title: "Câu 9 (Bài 5): Tuyên bố Ba-li II (2003) về Ba trụ cột Cộng đồng ASEAN",
+            passage: "Tóm tắt nội dung: Tuyên bố Hòa hợp ASEAN II (Tuyên bố Ba-li II) năm 2003 quyết định thành lập Cộng đồng ASEAN dựa trên ba trụ cột chính: hợp tác chính trị và an ninh, hợp tác kinh tế, và hợp tác văn hóa - xã hội, gắn kết chặt chẽ nhằm bảo đảm hòa bình, ổn định lâu dài và thịnh vượng chung.",
+            statements: [
+                { text: "a) Hợp tác chính trị và an ninh là một trong ba trụ cột cơ bản cấu thành Cộng đồng ASEAN.", answer: true },
+                { text: "b) Cộng đồng ASEAN chính thức được thành lập vào năm 2007.", answer: false },
+                { text: "c) Cộng đồng ASEAN ra đời sau tròn 10 năm kể từ ngày ASEAN thông qua Hiến chương ASEAN.", answer: false },
+                { text: "d) Một trong những mục tiêu trọng tâm của Cộng đồng ASEAN là xây dựng khu vực Đông Nam Á cùng phát triển thịnh vượng.", answer: true }
+            ],
+            explanation: "a) Đúng. b) Sai vì Cộng đồng ASEAN thành lập ngày 31/12/2015 (2007 là năm thông qua Hiến chương ASEAN). c) Sai vì từ năm 2007 (thông qua Hiến chương) đến năm 2015 (lập Cộng đồng) là 8 năm. d) Đúng."
+        }
+    ];
+
+    let currentQuestions = [];
+
+    function initQuiz() {
+        currentQuestions = JSON.parse(JSON.stringify(tfQuizData));
+        renderQuiz();
+    }
+
+    function shuffleQuiz() {
+        currentQuestions = JSON.parse(JSON.stringify(tfQuizData));
+        for (let i = currentQuestions.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [currentQuestions[i], currentQuestions[j]] = [currentQuestions[j], currentQuestions[i]];
+        }
+        document.getElementById("scoreBoard").style.display = "none";
+        renderQuiz();
+    }
+
+    function renderQuiz() {
+        const container = document.getElementById("quizContainer");
+        container.innerHTML = "";
+        let lastTopic = "";
+
+        currentQuestions.forEach((q, qIndex) => {
+            if (q.topic && q.topic !== lastTopic) {
+                lastTopic = q.topic;
+                const topicEl = document.createElement("div");
+                topicEl.className = "section-title";
+                topicEl.textContent = lastTopic;
+                container.appendChild(topicEl);
+            }
+
+            const card = document.createElement("div");
+            card.className = "question-card";
+
+            let html = `<div class="question-title">${q.title}</div>`;
+            html += `<div class="passage">${q.passage}</div>`;
+            html += `
+                <table class="tf-table">
+                    <thead>
+                        <tr>
+                            <th>Nội dung nhận định</th>
+                            <th>Đúng</th>
+                            <th>Sai</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            q.statements.forEach((st, stIndex) => {
+                html += `
+                    <tr id="tf-row-${qIndex}-${stIndex}">
+                        <td id="tf-text-${qIndex}-${stIndex}">${st.text}</td>
+                        <td class="center"><input type="radio" name="tf-${qIndex}-${stIndex}" value="true"></td>
+                        <td class="center"><input type="radio" name="tf-${qIndex}-${stIndex}" value="false"></td>
+                    </tr>
+                `;
+            });
+
+            html += `</tbody></table>`;
+            html += `<div class="feedback-note" id="feedback-${qIndex}"></div>`;
+            card.innerHTML = html;
+            container.appendChild(card);
+        });
+    }
+
+    function submitQuiz() {
+        let totalItems = 0;
+        let correctCount = 0;
+
+        currentQuestions.forEach((q, qIndex) => {
+            q.statements.forEach((st, stIndex) => {
+                totalItems++;
+                const row = document.getElementById(`tf-row-${qIndex}-${stIndex}`);
+                const textCell = document.getElementById(`tf-text-${qIndex}-${stIndex}`);
+                
+                // Xóa trạng thái cũ nếu bấm nộp lại
+                row.classList.remove("correct-answer", "wrong-answer");
+                const oldTag = textCell.querySelector(".ans-tag");
+                if (oldTag) oldTag.remove();
+
+                // Hiển thị nhãn đáp án đúng (ĐÚNG / SAI) ngay cạnh từng câu
+                const tag = document.createElement("span");
+                tag.className = `ans-tag ${st.answer ? 'tag-true' : 'tag-false'}`;
+                tag.textContent = st.answer ? "Đáp án: ĐÚNG" : "Đáp án: SAI";
+                textCell.appendChild(tag);
+
+                const selected = document.querySelector(`input[name="tf-${qIndex}-${stIndex}"]:checked`);
+                if (selected) {
+                    const userVal = (selected.value === "true");
+                    if (userVal === st.answer) {
+                        correctCount++;
+                        row.classList.add("correct-answer");
+                    } else {
+                        row.classList.add("wrong-answer");
+                    }
+                } else {
+                    row.classList.add("wrong-answer");
+                }
+            });
+
+            const feedbackEl = document.getElementById(`feedback-${qIndex}`);
+            feedbackEl.style.display = "block";
+            feedbackEl.innerHTML = `<strong>Giải thích chi tiết:</strong> ${q.explanation}`;
+        });
+
+        const scoreBoard = document.getElementById("scoreBoard");
+        const scoreText = document.getElementById("scoreText");
+        const percent = Math.round((correctCount / totalItems) * 100);
+        scoreText.textContent = `Kết quả: ${correctCount} / ${totalItems} ý đúng (${percent}%)`;
+        scoreBoard.style.display = "flex";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetQuiz() {
+        document.getElementById("scoreBoard").style.display = "none";
+        renderQuiz();
+    }
+
+    initQuiz();
+</script>
+
+</body>
+</html>
