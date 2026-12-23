@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Hóa Học 12 — Trắc Nghiệm Trộn Đề</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #cbd5e1;
+            --correct-bg: #dcfce7;
+            --correct-border: #22c55e;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #ef4444;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 16px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--card);
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        h1 { text-align: center; color: var(--primary); margin: 0 0 6px 0; font-size: 1.55rem; }
+        .subtitle { text-align: center; color: #64748b; margin-bottom: 20px; font-size: 0.95rem; }
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #e2e8f0;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 10px;
+            position: sticky;
+            top: 8px;
+            z-index: 50;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+        .timer { font-weight: bold; color: #dc2626; font-size: 1.05rem; }
+        .section-title {
+            background: #eff6ff;
+            border-left: 5px solid var(--primary);
+            padding: 10px 14px;
+            font-weight: bold;
+            margin: 28px 0 14px 0;
+            font-size: 1.05rem;
+        }
+        .question-box {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            background: #fff;
+        }
+        .question-text { font-weight: 600; margin-bottom: 12px; }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        @media (max-width: 640px) { .options-grid { grid-template-columns: 1fr; } }
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .option-label:hover { background: #f8fafc; }
+        .option-label input { margin-right: 10px; flex-shrink: 0; }
+        .tf-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        .tf-table th, .tf-table td { border: 1px solid var(--border); padding: 10px; text-align: left; }
+        .tf-table th.center, .tf-table td.center { text-align: center; width: 65px; }
+        .short-input {
+            width: 240px;
+            max-width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        .correct { background-color: var(--correct-bg) !important; border-color: var(--correct-border) !important; }
+        .wrong { background-color: var(--wrong-bg) !important; border-color: var(--wrong-border) !important; }
+        .explanation {
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: #f8fafc;
+            border-left: 3px solid #64748b;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .btn-group { display: flex; gap: 12px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
+        button {
+            padding: 10px 18px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-submit { background: var(--primary); color: white; }
+        .btn-submit:hover { background: var(--primary-hover); }
+        .btn-shuffle { background: #059669; color: white; }
+        .btn-shuffle:hover { background: #047857; }
+        .btn-reset { background: #cbd5e1; color: var(--text); }
+        #result-banner {
+            display: none;
+            margin-top: 24px;
+            padding: 18px;
+            border-radius: 8px;
+            background: #eff6ff;
+            border: 2px solid var(--primary);
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>ĐỀ ÔN TẬP HÓA HỌC 12 (AMINE – PEPTIDE – POLYMER)</h1>
+    <p class="subtitle">Cho nguyên tử khối: C = 12; H = 1; O = 16; N = 14; Cl = 35,5; Fe = 56</p>
+
+    <div class="toolbar">
+        <div>Mã đề: <strong id="exam-code">GỐC</strong></div>
+        <div class="timer">Thời gian: <span id="timer-display">45:00</span></div>
+        <button class="btn-shuffle" onclick="startExam(true)">🔀 Trộn vị trí câu & đáp án</button>
+    </div>
+
+    <div id="quiz-container"></div>
+    <div id="result-banner"></div>
+
+    <div class="btn-group">
+        <button class="btn-submit" onclick="gradeExam()">Nộp bài & Chấm điểm</button>
+        <button class="btn-shuffle" onclick="startExam(true)">🔀 Trộn mã đề khác</button>
+        <button class="btn-reset" onclick="startExam(false)">↺ Về thứ tự gốc</button>
+    </div>
+</div>
+
+<script>
+    const masterData = {
+        // PHẦN I: 28 CÂU TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN
+        part1: [
+            {
+                question: "Hợp chất amine độc hại tồn tại trong cây thuốc lá, là nguyên nhân chính gây các bệnh viêm phổi, ho lao là:",
+                options: ["nicotine.", "aniline.", "trimethylamine.", "benzylamine."],
+                answer: 0,
+                explanation: "Nicotine là alkaloid amine cực độc có trong khói và lá cây thuốc lá."
+            },
+            {
+                question: "Phương trình hóa học nào dưới đây <strong>không</strong> thể hiện tính chất base của amine?",
+                options: [
+                    "RNH₂ + HNO₂ → ROH + N₂ + H₂O",
+                    "RNH₂ + H₂O ⇌ RNH₃⁺ + OH⁻",
+                    "C₆H₅NH₂ + HCl → C₆H₅NH₃Cl",
+                    "Fe³⁺ + 3RNH₂ + 3H₂O → Fe(OH)₃ + 3RNH₃⁺"
+                ],
+                answer: 0,
+                explanation: "Phản ứng với HNO₂ là phản ứng oxi hóa - khử đặc trưng của amine bậc 1, không phải phản ứng nhận H⁺."
+            },
+            {
+                question: "Hợp chất nào trong dãy sau đây được phân loại là arylamine?",
+                options: ["C₆H₅-NH₂", "C₂H₅-NH₂", "C₆H₅-CH₂-NH₂", "(CH₃)₃N"],
+                answer: 0,
+                explanation: "Arylamine có nhóm chức -NH₂ gắn trực tiếp vào vòng thơm (aniline)."
+            },
+            {
+                question: "Lắc đều aniline với nước, sau đó nhỏ từ từ dung dịch HCl dư rồi tiếp tục thêm dung dịch NaOH dư. Chuỗi hiện tượng quan sát được là:",
+                options: [
+                    "hỗn hợp bị đục, sau đó chuyển trong suốt, rồi lại bị đục.",
+                    "hỗn hợp bị đục, sau đó trở nên trong suốt hoàn toàn.",
+                    "ban đầu trong suốt, sau đó vẩn đục rồi tách thành hai lớp.",
+                    "ban đầu trong suốt, sau đó phân thành hai lớp rõ rệt."
+                ],
+                answer: 0,
+                explanation: "Aniline ít tan làm đục nước; phản ứng với HCl tạo muối tan làm trong dung dịch; NaOH dư tái tạo lại aniline gây đục trở lại."
+            },
+            {
+                question: "Hóa chất dùng để nhận biết và phân biệt ethylamine với dimethylamine là:",
+                options: ["HNO₂.", "HCl.", "giấy quỳ tím.", "dung dịch FeCl₃."],
+                answer: 0,
+                explanation: "Ethylamine (bậc 1) tác dụng với HNO₂ giải phóng khí N₂ không màu; dimethylamine (bậc 2) tạo hợp chất nitroso màu vàng."
+            },
+            {
+                question: "Thứ tự sắp xếp tăng dần lực base của các chất: (1) ammonia; (2) aniline; (3) ethylamine; (4) diethylamine; (5) sodium hydroxide là:",
+                options: [
+                    "(2) < (1) < (3) < (4) < (5).",
+                    "(1) < (5) < (2) < (3) < (4).",
+                    "(1) < (2) < (4) < (3) < (5).",
+                    "(2) < (5) < (4) < (3) < (1)."
+                ],
+                answer: 0,
+                explanation: "Lực base tăng dần: arylamine < NH₃ < amine bậc 1 < amine bậc 2 < base vô cơ mạnh (NaOH)."
+            },
+            {
+                question: "Cho 1,24 gam một amine X (no, đơn chức, mạch hở) phản ứng vừa đủ với 400 mL dung dịch HCl 0,1 M. Công thức phân tử của X là:",
+                options: ["CH₅N.", "C₂H₇N.", "C₄H₁₁N.", "C₃H₉N."],
+                answer: 0,
+                explanation: "n(X) = n(HCl) = 0,4 × 0,1 = 0,04 mol ⇒ M(X) = 1,24 / 0,04 = 31 (CH₅N)."
+            },
+            {
+                question: "Hợp chất nào sau đây thuộc loại α-amino acid?",
+                options: ["H₂NCH(CH₃)COOH", "HOCH₂COOH", "H₂NCH₂CH₂COOH", "H₂NCH(CH₃)NH₂"],
+                answer: 0,
+                explanation: "Alanine có nhóm amino (-NH₂) liên kết tại vị trí carbon số 2 (carbon α)."
+            },
+            {
+                question: "Hiện tượng các phần tử amino acid dịch chuyển về các điện cực dưới tác dụng của điện trường được gọi là:",
+                options: ["sự điện di.", "sự điện li.", "sự điện phân.", "sự thủy phân."],
+                answer: 0,
+                explanation: "Sự di chuyển của các ion amino acid trong môi trường điện trường là hiện tượng điện di."
+            },
+            {
+                question: "Nhóm các amino acid thiết yếu là những amino acid:",
+                options: [
+                    "cơ thể không tự tổng hợp được mà phải cung cấp qua thức ăn.",
+                    "có thể tự tổng hợp hoàn toàn bên trong cơ thể người.",
+                    "không đóng vai trò cần thiết đối với sức khỏe con người.",
+                    "chỉ xuất hiện trong các nguồn thực phẩm có gốc thực vật."
+                ],
+                answer: 0,
+                explanation: "Cơ thể người phải hấp thu amino acid thiết yếu thông qua chế độ dinh dưỡng hằng ngày."
+            },
+            {
+                question: "Cho dãy công thức cấu tạo: H₂NCH₂COOH (1); C₂H₅COOH (2); C₂H₅NH₂ (3); H₂NCH₂CH₂CH(NH₂)COOH (4); C₆H₅NH₂ (5). Các chất vừa tác dụng với acid vừa tác dụng với base là:",
+                options: ["(1), (4).", "(1), (2).", "(4), (5).", "(2), (3)."],
+                answer: 0,
+                explanation: "Chất (1) và (4) là các amino acid có tính chất lưỡng tính."
+            },
+            {
+                question: "Xét các nhận định sau:<br>(a) Mọi phân tử amino acid đều chỉ mang 1 nhóm NH₂ và 1 nhóm COOH.<br>(b) Trùng hợp ε-aminocaproic acid tạo thành polycaproamide.<br>(c) Ester H₂N-CH₂-COO-CH₃ phản ứng được với cả dung dịch NaOH và HCl.<br>(d) Ở trạng thái rắn tinh khiết, amino acid tồn tại dạng muối nội phân tử H₃N⁺-R-COO⁻.<br>(e) Muối monosodium glutamate được dùng làm gia vị (bột ngọt).<br>Tổng số nhận định đúng là:",
+                options: ["3.", "4.", "1.", "2."],
+                answer: 0,
+                explanation: "Có 3 ý đúng là (c), (d), (e). Ý (a) sai vì có amino acid chứa 2 nhóm NH₂ hoặc 2 nhóm COOH; ý (b) sai vì đây là phản ứng trùng ngưng."
+            },
+            {
+                question: "Hòa tan hoàn toàn 14,6 gam lysine vào dung dịch HCl dư. Lượng HCl đã tham gia phản ứng là:",
+                options: ["0,2 mol.", "0,1 mol.", "0,3 mol.", "0,4 mol."],
+                answer: 0,
+                explanation: "n(lysine) = 14,6 / 146 = 0,1 mol. Vì lysine có 2 nhóm -NH₂ nên n(HCl) = 2 × 0,1 = 0,2 mol."
+            },
+            {
+                question: "Peptide X có cấu tạo thu gọn H₂N-CH(CH₃)-CO-NH-CH₂-COOH. Tên viết tắt tương ứng của X là:",
+                options: ["Ala-Gly.", "Gly-Gly.", "Ala-Ala.", "Gly-Ala."],
+                answer: 0,
+                explanation: "Gốc đầu N là alanine (Ala), gốc đầu C là glycine (Gly) ⇒ Ala-Gly."
+            },
+            {
+                question: "Thủy phân hoàn toàn 1 mol pentapeptide X tạo ra 3 mol glycine, 1 mol alanine và 1 mol valine. Khi thủy phân không hoàn toàn X thu được tripeptide Gly-Gly-Val cùng hai dipeptide Ala-Gly và Gly-Ala. Gốc đầu N và đầu C của X lần lượt là:",
+                options: ["Gly và Val.", "Ala và Gly.", "Ala và Val.", "Gly và Gly."],
+                answer: 0,
+                explanation: "Trình tự mạch phù hợp là Gly-Ala-Gly-Gly-Val ⇒ đầu N là Gly, đầu C là Val."
+            },
+            {
+                question: "Phân tử tetrapeptide Gly-Ala-Phe-Gly chứa bao nhiêu liên kết peptide?",
+                options: ["3.", "4.", "2.", "1."],
+                answer: 0,
+                explanation: "Số liên kết peptide = 4 gốc amino acid - 1 = 3 liên kết."
+            },
+            {
+                question: "Kết hợp hai đơn vị glycine (Gly) và alanine (Ala) tạo thành được tối đa bao nhiêu tripeptide chứa đồng thời cả hai loại gốc amino acid này?",
+                options: ["6 chất.", "2 chất.", "8 chất.", "4 chất."],
+                answer: 0,
+                explanation: "Tổng số tripeptide = 2³ = 8, trừ 2 tripeptide đồng nhất (Gly-Gly-Gly và Ala-Ala-Ala) còn 6 chất."
+            },
+            {
+                question: "Protein dạng sợi bền chắc collagen tập trung chủ yếu ở bộ phận nào của cơ thể?",
+                options: ["da, sụn.", "lòng trắng trứng.", "móng, tóc.", "huyết tương máu."],
+                answer: 0,
+                explanation: "Collagen là protein hình sợi cấu tạo nên da, sụn, xương, gân."
+            },
+            {
+                question: "Ý nào sau đây <strong>không phải</strong> là chức năng sinh học của protein?",
+                options: [
+                    "Thành phần chính cấu tạo nên mủ cao su tự nhiên.",
+                    "Vận chuyển các chất dinh dưỡng ra, vào tế bào.",
+                    "Dự trữ một số chất cần thiết cho hoạt động tế bào.",
+                    "Tham gia duy trì cân bằng pH của máu."
+                ],
+                answer: 0,
+                explanation: "Cao su thiên nhiên được tạo thành từ polyisoprene, không phải protein."
+            },
+            {
+                question: "Khi đun sôi dung dịch lòng trắng trứng pha loãng với nước, hiện tượng xảy ra là:",
+                options: [
+                    "lòng trắng trứng bị đông tụ thành kết tủa trắng.",
+                    "xuất hiện kết tủa màu đỏ gạch dưới đáy ống.",
+                    "dung dịch chuyển sang màu tím đặc trưng.",
+                    "dung dịch biến đổi thành màu xanh lam."
+                ],
+                answer: 0,
+                explanation: "Nhiệt độ cao làm biến tính và đông tụ protein albumin có trong lòng trắng trứng."
+            },
+            {
+                question: "Trùng hợp ethylene thu được 280 gam polyethylene (PE). Số phân tử ethylene tối thiểu đã tham gia phản ứng này là:",
+                options: ["6,02.10²⁴.", "3,01.10²⁴.", "6,02.10²³.", "6,02.10²²."],
+                answer: 0,
+                explanation: "n(C₂H₄) = 280 / 28 = 10 mol ⇒ Số phân tử = 10 × 6,02.10²³ = 6,02.10²⁴."
+            },
+            {
+                question: "Đặc điểm nào sau đây <strong>không</strong> đúng khi nói về tính chất của polymer?",
+                options: [
+                    "Tất cả các polymer đều bền vững dưới tác dụng của acid.",
+                    "Các polymer đều là chất rắn không bay hơi.",
+                    "Phần lớn polymer khó hòa tan trong dung môi thông thường.",
+                    "Polymer không có nhiệt độ nóng chảy xác định."
+                ],
+                answer: 0,
+                explanation: "Nhiều polymer (như tơ polyamide, polyester, tinh bột...) bị thủy phân đứt mạch trong môi trường acid."
+            },
+            {
+                question: "Chất lỏng lấy từ mủ cây cao su tự nhiên dùng để sản xuất cao su thiên nhiên có thành phần polymer chính là:",
+                options: ["polyisoprene.", "polystyrene.", "polybutadiene.", "polypropylene."],
+                answer: 0,
+                explanation: "Thành phần chính của mủ cao su tự nhiên là polyisoprene."
+            },
+            {
+                question: "Phản ứng trùng hợp mở vòng monomer nào sau đây trực tiếp tạo ra tơ capron?",
+                options: ["caprolactam.", "hexamethylenediamine.", "ε-aminocaproic acid.", "ω-aminocaproic acid."],
+                answer: 0,
+                explanation: "Trùng hợp mở vòng caprolactam tạo tơ capron (còn đi từ ε-aminocaproic acid là phản ứng trùng ngưng)."
+            },
+            {
+                question: "Vật liệu X có đặc tính nhẹ, bền chắc, cách điện và cách nhiệt tốt, dễ tạo hình phối màu để làm tấm ốp tường, cánh cửa, ván lát sàn. Vật liệu X là:",
+                options: ["composite bột gỗ.", "composite cốt hạt.", "composite cốt sợi.", "cao su lưu hóa."],
+                answer: 0,
+                explanation: "Composite bột gỗ (nhựa giả gỗ) được ứng dụng rộng rãi làm ván sàn, tấm ốp, cánh cửa."
+            },
+            {
+                question: "Xét các phát biểu gắn với di sản văn hóa và đời sống:<br>(a) Tơ tằm dệt lụa Vạn Phúc thuộc nhóm tơ thiên nhiên.<br>(b) Thành phần hóa học chính của giấy bản người Dao Đỏ là cellulose.<br>(c) Nước mắm Nam Ô ủ từ cá cơm và muối chứa hàm lượng amino acid.<br>(d) Thành phần chính của hạt gạo (\"tô mì gạo mới\") là disaccharide.<br>Tổ hợp các phát biểu đúng là:",
+                options: ["(a), (b), (c).", "(b), (d).", "(a), (b), (c), (d).", "(b), (c), (d)."],
+                answer: 0,
+                explanation: "Ý (d) sai vì thành phần chính của gạo là tinh bột (polysaccharide)."
+            },
+            {
+                question: "Keo dán epoxy gồm hai thành phần: hợp chất chính mang hai nhóm ...(1)... ở hai đầu mạch và chất đóng rắn thường là các ...(2)... như NH₂CH₂CH₂NHCH₂CH₂NH₂. Hai từ điền vào (1) và (2) lần lượt là:",
+                options: ["(1) epoxy; (2) amine.", "(1) epoxy; (2) acid.", "(1) amine; (2) epoxy.", "(1) amino acid; (2) epoxy."],
+                answer: 0,
+                explanation: "Keo epoxy gồm nhựa chứa nhóm chức epoxy kết hợp chất đóng rắn amine."
+            },
+            {
+                question: "Nguyên nhân khiến tơ polyamide kém bền khi tiếp xúc với acid mạnh và base mạnh là do:",
+                options: [
+                    "liên kết CO-NH dễ bị thủy phân trong môi trường acid và base.",
+                    "chúng được tổng hợp từ amino acid có tính chất lưỡng tính.",
+                    "phân tử có chứa nguyên tố nitrogen kém bền.",
+                    "số lượng mắt xích polymer ít hơn các loại tơ khác."
+                ],
+                answer: 0,
+                explanation: "Nhóm amide (-CO-NH-) bị thủy phân cắt đứt mạch polymer bởi acid và kiềm mạnh."
+            }
+        ],
+
+        // PHẦN II: 3 CÂU TRẮC NGHIỆM ĐÚNG SAI
+        part2: [
+            {
+                stem: "Khảo sát ảnh hưởng của pH đến hoạt tính xúc tác của enzyme amylase trong phản ứng thủy phân tinh bột ở nhiệt độ cố định. Thí nghiệm thay đổi pH lần lượt từ 5, 6, 7, 8, 9 và đo thời gian t (giây) để tinh bột thủy phân hoàn toàn (nhỏ hỗn hợp thử với dung dịch iodine). Đồ thị ghi nhận thời gian cực tiểu t = 60s tại pH = 7; t = 100s tại pH = 8; t = 180s tại pH = 9.",
+                statements: [
+                    { text: "Ở bước thử iodine, nếu dung dịch chuyển sang màu xanh tím chứng tỏ tinh bột đã thủy phân hết.", isTrue: false },
+                    { text: "Dựa vào số liệu thí nghiệm, tốc độ thủy phân tinh bột ở pH = 9 nhanh hơn ở pH = 8.", isTrue: false },
+                    { text: "Trong dải pH khảo sát, hoạt tính xúc tác của enzyme amylase đạt giá trị cao nhất tại pH = 7.", isTrue: true },
+                    { text: "Kết quả thí nghiệm cho thấy hoạt tính xúc tác của enzyme amylase luôn tăng khi tăng pH.", isTrue: false }
+                ],
+                explanation: "a) Sai (không đổi màu mới hết tinh bột); b) Sai (pH=9 mất 180s > 100s nên chậm hơn); c) Đúng (thời gian phản ứng ngắn nhất tại pH=7); d) Sai (hoạt tính tăng đến pH=7 rồi giảm dần)."
+            },
+            {
+                stem: "Sợi Kevlar siêu bền dùng may áo chống đạn được tổng hợp bằng phản ứng trùng ngưng giữa terephthalic acid (HOOC-C₆H₄-COOH) và 1,4-diaminebenzene (H₂N-C₆H₄-NH₂) tạo thành cấu trúc -[-OC-C₆H₄-CO-HN-C₆H₄-NH-]ₙ-.",
+                statements: [
+                    { text: "Công thức cấu tạo một mắt xích của polymer Kevlar biểu diễn như trên là chính xác.", isTrue: true },
+                    { text: "Nhóm liên kết -CO-NH- trong phân tử Kevlar được gọi là liên kết peptide.", isTrue: false },
+                    { text: "Công thức phân tử của một đơn vị mắt xích Kevlar là C₁₄H₁₀O₂N.", isTrue: false },
+                    { text: "Để điều chế được 7,14 gam Kevlar với hiệu suất phản ứng 80% cần dùng 4,05 gam 1,4-diaminebenzene.", isTrue: true }
+                ],
+                explanation: "a) Đúng; b) Sai (liên kết peptide chỉ hình thành giữa các gốc α-amino acid); c) Sai (mắt xích là C₁₄H₁₀O₂N₂, M = 238); d) Đúng: n(mắt xích) = 7,14 / 238 = 0,03 mol ⇒ m(diamine) = (0,03 × 108) / 0,8 = 4,05 gam."
+            },
+            {
+                stem: "Chất tạo ngọt nhân tạo aspartame có độ ngọt gấp 200 lần đường saccharose, mang công thức cấu tạo thu gọn: HOOC-CH₂-CH(NH₂)-CO-NH-CH(CH₂C₆H₅)-COOCH₃.",
+                statements: [
+                    { text: "Phân tử khối của hợp chất aspartame bằng 200.", isTrue: false },
+                    { text: "Trong cấu tạo phân tử aspartame có chứa hai liên kết peptide.", isTrue: false },
+                    { text: "Thủy phân hoàn toàn aspartame khi đun nóng trong môi trường acid thu được hỗn hợp gồm 3 sản phẩm.", isTrue: true },
+                    { text: "Có thể dùng aspartame thay thế hoàn toàn đường saccharose để làm bánh nướng ở nhiệt độ cao.", isTrue: false }
+                ],
+                explanation: "a) Sai (CTPT C₁₄H₁₈N₂O₅ ⇒ M = 294); b) Sai (chỉ có 1 liên kết peptide); c) Đúng (thu được Asp, Phe và CH₃OH); d) Sai (aspartame bị phân hủy mất vị ngọt khi gặp nhiệt độ cao)."
+            }
+        ],
+
+        // PHẦN III: 6 CÂU TRẮC NGHIỆM TRẢ LỜI NGẮN
+        part3: [
+            {
+                question: "Cho công thức cấu tạo của chất dẫn truyền thần kinh dopamine: HO-C₆H₃(OH)-CH₂-CH₂-NH₂. Tính tổng số nguyên tử có trong một phân tử dopamine.",
+                answer: "22",
+                explanation: "CTPT của dopamine là C₈H₁₁NO₂ ⇒ Tổng số nguyên tử = 8 + 11 + 1 + 2 = 22."
+            },
+            {
+                question: "Một phân tử hemoglobin trong hồng cầu chứa a% Fe về khối lượng (mỗi phân tử chỉ chứa 1 nguyên tử Fe) và có phân tử khối xấp xỉ 14000. Xác định giá trị của a.",
+                answer: "0.4",
+                explanation: "a = (56 / 14000) × 100 = 0,4."
+            },
+            {
+                question: "Điều chế poly(vinyl chloride) (PVC) từ khí thiên nhiên (chứa 80% methane về thể tích) theo sơ đồ: Methane --(15%)--> Acetylene --(85%)--> Vinyl chloride --(80%)--> PVC. Để thu được 625 kg PVC cần dùng bao nhiêu m³ khí thiên nhiên ở điều kiện chuẩn? (Làm tròn kết quả đến hàng đơn vị).",
+                answer: "6076",
+                explanation: "n(mắt xích PVC) = 625 / 62,5 = 10 kmol ⇒ n(CH₄ lí thuyết) = 20 kmol. Hiệu suất chung H = 0,15 × 0,85 × 0,8 = 0,102. V(khí thiên nhiên) = (20 × 24,79) / (0,102 × 0,8) ≈ 6076 m³."
+            },
+            {
+                question: "Sản xuất PVC từ khí ethylene theo sơ đồ chuyển hóa: C₂H₄ → C₂H₄Cl₂ → C₂H₃Cl → PVC với hiệu suất cả quá trình đạt 90%. Tính thể tích (m³) ethylene ở đkc cần dùng để thu được 93,75 kg PVC (làm tròn đến hàng phần mười).",
+                answer: "41.3",
+                explanation: "n(PVC) = 93,75 / 62,5 = 1,5 kmol ⇒ V(C₂H₄) = (1,5 × 24,79) / 0,9 = 41,316... ≈ 41,3 m³."
+            },
+            {
+                question: "Một đoạn mạch tinh bột (hoặc cellulose) có phân tử khối bằng 243000. Xác định số lượng mắt xích có trong đoạn mạch polymer này.",
+                answer: "1500",
+                explanation: "Số mắt xích n = 243000 / 162 = 1500."
+            },
+            {
+                question: "Một đoạn mạch thủy tinh hữu cơ plexiglas (poly(methyl methacrylate)) có phân tử khối bằng 800000 thì chứa bao nhiêu mắt xích?",
+                answer: "8000",
+                explanation: "Mắt xích C₅H₈O₂ có M = 100 ⇒ Số mắt xích n = 800000 / 100 = 8000."
+            }
+        ]
+    };
+
+    let currentExam = null;
+    let timerInterval = null;
+    let timeRemaining = 45 * 60;
+
+    function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function buildExam(shouldShuffle) {
+        const data = JSON.parse(JSON.stringify(masterData));
+        if (!shouldShuffle) {
+            document.getElementById('exam-code').innerText = "GỐC";
+            return data;
+        }
+        document.getElementById('exam-code').innerText = Math.floor(100 + Math.random() * 900);
+
+        data.part1 = shuffle(data.part1).map(q => {
+            const mapped = q.options.map((txt, idx) => ({ txt, ok: idx === q.answer }));
+            const mixed = shuffle(mapped);
+            return {
+                question: q.question,
+                options: mixed.map(m => m.txt),
+                answer: mixed.findIndex(m => m.ok),
+                explanation: q.explanation
+            };
+        });
+
+        data.part2 = shuffle(data.part2).map(q => ({
+            stem: q.stem,
+            statements: shuffle(q.statements),
+            explanation: q.explanation
+        }));
+
+        data.part3 = shuffle(data.part3);
+        return data;
+    }
+
+    function startExam(shouldShuffle) {
+        currentExam = buildExam(shouldShuffle);
+        const container = document.getElementById('quiz-container');
+        const p1Labels = ['A', 'B', 'C', 'D'];
+        const p2Labels = ['a', 'b', 'c', 'd'];
+        let html = '';
+
+        html += `<div class="section-title">PHẦN I. TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN (28 CÂU)</div>`;
+        currentExam.part1.forEach((q, i) => {
+            html += `
+            <div class="question-box">
+                <div class="question-text">Câu ${i + 1}. ${q.question}</div>
+                <div class="options-grid">
+                    ${q.options.map((opt, oi) => `
+                        <label class="option-label" id="p1-opt-${i}-${oi}">
+                            <input type="radio" name="p1-${i}" value="${oi}">
+                            <span><strong>${p1Labels[oi]}.</strong> ${opt}</span>
+                        </label>
+                    `).join('')}
+                </div>
+                <div class="explanation" id="p1-exp-${i}"><strong>Giải thích:</strong> ${q.explanation}</div>
+            </div>`;
+        });
+
+        html += `<div class="section-title">PHẦN II. TRẮC NGHIỆM ĐÚNG SAI (3 CÂU)</div>`;
+        currentExam.part2.forEach((q, i) => {
+            html += `
+            <div class="question-box">
+                <div class="question-text">Câu ${i + 1}. ${q.stem}</div>
+                <table class="tf-table">
+                    <thead><tr><th>Mệnh đề</th><th class="center">Đúng</th><th class="center">Sai</th></tr></thead>
+                    <tbody>
+                        ${q.statements.map((st, si) => `
+                            <tr id="p2-row-${i}-${si}">
+                                <td><strong>${p2Labels[si]})</strong> ${st.text}</td>
+                                <td class="center"><input type="radio" name="p2-${i}-${si}" value="true"></td>
+                                <td class="center"><input type="radio" name="p2-${i}-${si}" value="false"></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+                <div class="explanation" id="p2-exp-${i}"><strong>Giải thích:</strong> ${q.explanation}</div>
+            </div>`;
+        });
+
+        html += `<div class="section-title">PHẦN III. TRẮC NGHIỆM TRẢ LỜI NGẮN (6 CÂU)</div>`;
+        currentExam.part3.forEach((q, i) => {
+            html += `
+            <div class="question-box">
+                <div class="question-text">Câu ${i + 1}. ${q.question}</div>
+                <input type="text" class="short-input" id="p3-in-${i}" placeholder="Nhập đáp số...">
+                <div class="explanation" id="p3-exp-${i}"><strong>Đáp án đúng: ${q.answer}</strong> — ${q.explanation}</div>
+            </div>`;
+        });
+
+        container.innerHTML = html;
+        document.getElementById('result-banner').style.display = 'none';
+        resetTimer();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetTimer() {
+        clearInterval(timerInterval);
+        timeRemaining = 45 * 60;
+        timerInterval = setInterval(() => {
+            timeRemaining--;
+            const m = String(Math.floor(timeRemaining / 60)).padStart(2, '0');
+            const s = String(timeRemaining % 60).padStart(2, '0');
+            document.getElementById('timer-display').innerText = `${m}:${s}`;
+            if (timeRemaining <= 0) { clearInterval(timerInterval); gradeExam(); }
+        }, 1000);
+    }
+
+    function gradeExam() {
+        clearInterval(timerInterval);
+        let score = 0, max = 0;
+
+        currentExam.part1.forEach((q, i) => {
+            max += 0.25;
+            document.getElementById(`p1-opt-${i}-${q.answer}`).classList.add('correct');
+            const sel = document.querySelector(`input[name="p1-${i}"]:checked`);
+            if (sel) {
+                const v = Number(sel.value);
+                if (v === q.answer) score += 0.25;
+                else document.getElementById(`p1-opt-${i}-${v}`).classList.add('wrong');
+            }
+            document.getElementById(`p1-exp-${i}`).style.display = 'block';
+        });
+
+        const scale = [0, 0.1, 0.25, 0.5, 1.0];
+        currentExam.part2.forEach((q, i) => {
+            max += 1.0;
+            let right = 0;
+            q.statements.forEach((st, si) => {
+                const sel = document.querySelector(`input[name="p2-${i}-${si}"]:checked`);
+                const row = document.getElementById(`p2-row-${i}-${si}`);
+                if (sel && (sel.value === 'true') === st.isTrue) { right++; row.classList.add('correct'); }
+                else row.classList.add('wrong');
+            });
+            score += scale[right];
+            document.getElementById(`p2-exp-${i}`).style.display = 'block';
+        });
+
+        currentExam.part3.forEach((q, i) => {
+            max += 0.25;
+            const el = document.getElementById(`p3-in-${i}`);
+            const u = el.value.trim().replace(',', '.');
+            const c = q.answer.trim().replace(',', '.');
+            if (u !== '' && parseFloat(u) === parseFloat(c)) { score += 0.25; el.classList.add('correct'); }
+            else el.classList.add('wrong');
+            document.getElementById(`p3-exp-${i}`).style.display = 'block';
+        });
+
+        const banner = document.getElementById('result-banner');
+        banner.style.display = 'block';
+        banner.innerHTML = `MÃ ĐỀ ${document.getElementById('exam-code').innerText} — ĐIỂM SỐ: ${score.toFixed(2)} / ${max.toFixed(2)}`;
+        banner.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Tự động trộn đề ngay khi mở trang
+    startExam(true);
+</script>
+</body>
+</html>
