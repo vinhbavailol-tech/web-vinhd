@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống làm bài & Trộn đề trắc nghiệm</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #cbd5e1;
+            --correct-bg: #dcfce7;
+            --correct-border: #22c55e;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #ef4444;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: var(--card);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 12px 18px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .timer {
+            font-weight: bold;
+            color: #dc2626;
+            font-size: 1.1rem;
+        }
+        .section-title {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary);
+            padding: 10px 15px;
+            font-weight: bold;
+            margin: 30px 0 15px 0;
+            font-size: 1.1rem;
+        }
+        .question-box {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        @media (max-width: 600px) {
+            .options-grid { grid-template-columns: 1fr; }
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .option-label:hover { background: #f1f5f9; }
+        .option-label input { margin-right: 10px; }
+
+        /* Dạng Đúng / Sai */
+        .tf-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        .tf-table th, .tf-table td {
+            border: 1px solid var(--border);
+            padding: 10px;
+            text-align: left;
+        }
+        .tf-table th.center, .tf-table td.center {
+            text-align: center;
+            width: 70px;
+        }
+
+        /* Dạng Trả lời ngắn */
+        .short-input {
+            width: 220px;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        /* Trạng thái chấm điểm */
+        .correct {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+        }
+        .wrong {
+            background-color: var(--wrong-bg) !important;
+            border-color: var(--wrong-border) !important;
+        }
+        .explanation {
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: #f8fafc;
+            border-left: 3px solid #64748b;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 10px 22px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-submit { background: var(--primary); color: white; }
+        .btn-submit:hover { background: var(--primary-hover); }
+        .btn-shuffle { background: #059669; color: white; }
+        .btn-shuffle:hover { background: #047857; }
+        .btn-reset { background: #e2e8f0; color: var(--text); }
+        .btn-reset:hover { background: #cbd5e1; }
+
+        #result-banner {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            background: #eff6ff;
+            border: 2px solid var(--primary);
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>BÀI KIỂM TRA TRẮC NGHIỆM HÓA HỌC</h1>
+    <p class="subtitle">Cho nguyên tử khối: C = 12; H = 1; O = 16; N = 14; Cl = 35,5; Fe = 56</p>
+
+    <div class="toolbar">
+        <div>Mã đề: <strong id="exam-code">GỐC</strong></div>
+        <div class="timer">Thời gian: <span id="timer-display">45:00</span></div>
+        <button class="btn-shuffle" onclick="startExam(true)">🔀 Trộn đề mới</button>
+    </div>
+
+    <div id="quiz-container"></div>
+
+    <div id="result-banner"></div>
+
+    <div class="btn-group">
+        <button class="btn-submit" onclick="gradeExam()">Nộp bài & Chấm điểm</button>
+        <button class="btn-shuffle" onclick="startExam(true)">🔀 Trộn đề khác</button>
+        <button class="btn-reset" onclick="startExam(false)">↺ Làm lại đề gốc</button>
+    </div>
+</div>
+
+<script>
+    // =========================================================================
+    // 1. DỮ LIỆU GỐC (BẠN TỰ ĐIỀN CÂU HỎI VÀO ĐÂY - KHÔNG CẦN GHI "Câu 1" HAY "A,B,C,D")
+    // =========================================================================
+    const rawExamData = {
+        // PHẦN I: TRẮC NGHIỆM NHIỀU LỰA CHỌN
+        part1: [
+            {
+                question: "Chất nào sau đây thuộc loại arylamine?",
+                options: [
+                    "C₆H₅-NH₂",
+                    "C₂H₅-NH₂",
+                    "C₆H₅-CH₂-NH₂",
+                    "(CH₃)₃N"
+                ],
+                answer: 0, // Vị trí đáp án đúng trong mảng options gốc (0 là ý đầu tiên)
+                explanation: "Nhóm -NH₂ liên kết trực tiếp với vòng benzene tạo thành arylamine (aniline)."
+            },
+            {
+                question: "Phản ứng nào dưới đây không thể hiện tính base của amine?",
+                options: [
+                    "RNH₂ + H₂O ⇌ RNH₃⁺ + OH⁻",
+                    "C₆H₅NH₂ + HCl → C₆H₅NH₃Cl",
+                    "Fe³⁺ + 3RNH₂ + 3H₂O → Fe(OH)₃ + 3RNH₃⁺",
+                    "RNH₂ + HNO₂ → ROH + N₂ + H₂O"
+                ],
+                answer: 3, // Vị trí thứ 4 trong mảng gốc
+                explanation: "Phản ứng với HNO₂ ở nhiệt độ thường là phản ứng oxi hóa - khử đặc trưng của amine bậc một."
+            },
+            {
+                question: "Chất nào sau đây thuộc loại α-amino acid?",
+                options: [
+                    "HOCH₂COOH",
+                    "H₂NCH₂CH₂COOH",
+                    "H₂NCH(CH₃)NH₂",
+                    "H₂NCH(CH₃)COOH"
+                ],
+                answer: 3,
+                explanation: "Alanine có nhóm -NH₂ gắn ở carbon vị trí số 2 (carbon α)."
+            }
+            // Thêm tiếp các câu Phần I tại đây...
+        ],
+
+        // PHẦN II: TRẮC NGHIỆM ĐÚNG / SAI
+        part2: [
+            {
+                stem: "Cho thí nghiệm khảo sát ảnh hưởng của pH đến hoạt tính xúc tác của enzyme amylase...",
+                statements: [
+                    { text: "Ở Bước 3, nếu dung dịch iodine chuyển sang màu xanh tím nghĩa là tinh bột thủy phân hết.", isTrue: false },
+                    { text: "Theo số liệu thu được, phản ứng thủy phân tinh bột ở pH = 9 diễn ra nhanh hơn ở pH = 8.", isTrue: false },
+                    { text: "Ở các giá trị pH nghiên cứu, hoạt tính xúc tác của enzyme amylase cao nhất tại pH = 7.", isTrue: true },
+                    { text: "Từ kết quả thí nghiệm, kết luận được hoạt tính xúc tác của enzyme amylase tăng khi pH tăng.", isTrue: false }
+                ],
+                explanation: "pH = 7 cho thời gian thủy phân ngắn nhất nên hoạt tính xúc tác cao nhất."
+            }
+            // Thêm tiếp các câu Phần II tại đây...
+        ],
+
+        // PHẦN III: TRẮC NGHIỆM TRẢ LỜI NGẮN
+        part3: [
+            {
+                question: "Xác định tổng số nguyên tử có trong phân tử dopamine (C₈H₁₁NO₂).",
+                answer: "22",
+                explanation: "Tổng số nguyên tử = 8 + 11 + 1 + 2 = 22."
+            },
+            {
+                question: "Một hemoglobin chứa a% Fe (mỗi phân tử chứa 1 nguyên tử Fe). Biết M = 14000. Giá trị của a là bao nhiêu?",
+                answer: "0.4",
+                explanation: "%Fe = (56 / 14000) × 100% = 0,4%."
+            }
+            // Thêm tiếp các câu Phần III tại đây...
+        ]
+    };
+
+    // =========================================================================
+    // 2. BỘ MÁY TRỘN ĐỀ (FISHER-YATES SHUFFLE) & XỬ LÝ GIAO DIỆN
+    // =========================================================================
+    let currentExam = null;
+    let timerInterval = null;
+    let timeRemaining = 45 * 60; // 45 phút
+
+    // Hàm xáo trộn mảng ngẫu nhiên
+    function shuffleArray(array) {
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // Tạo bản sao đề thi (có trộn hoặc giữ nguyên)
+    function buildExamData(shouldShuffle) {
+        const data = JSON.parse(JSON.stringify(rawExamData));
+
+        if (!shouldShuffle) {
+            document.getElementById('exam-code').innerText = "GỐC";
+            return data;
+        }
+
+        // Tạo mã đề ngẫu nhiên 3 chữ số (VD: 104, 209...)
+        const randomCode = Math.floor(100 + Math.random() * 900);
+        document.getElementById('exam-code').innerText = randomCode;
+
+        // 1. Trộn câu hỏi & đáp án Phần I
+        data.part1 = shuffleArray(data.part1).map(q => {
+            const indexedOptions = q.options.map((text, idx) => ({
+                text,
+                isCorrect: idx === q.answer
+            }));
+            const shuffledOpts = shuffleArray(indexedOptions);
+            return {
+                question: q.question,
+                options: shuffledOpts.map(o => o.text),
+                answer: shuffledOpts.findIndex(o => o.isCorrect),
+                explanation: q.explanation
+            };
+        });
+
+        // 2. Trộn câu hỏi & các ý a,b,c,d Phần II
+        data.part2 = shuffleArray(data.part2).map(q => ({
+            stem: q.stem,
+            statements: shuffleArray(q.statements),
+            explanation: q.explanation
+        }));
+
+        // 3. Trộn câu hỏi Phần III
+        data.part3 = shuffleArray(data.part3);
+
+        return data;
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        timeRemaining = 45 * 60;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+            timeRemaining--;
+            updateTimerUI();
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                alert("Hết thời gian làm bài! Hệ thống tự động nộp bài.");
+                gradeExam();
+            }
+        }, 1000);
+    }
+
+    function updateTimerUI() {
+        const mins = Math.floor(timeRemaining / 60).toString().padStart(2, '0');
+        const secs = (timeRemaining % 60).toString().padStart(2, '0');
+        document.getElementById('timer-display').innerText = `${mins}:${secs}`;
+    }
+
+    function startExam(shouldShuffle) {
+        currentExam = buildExamData(shouldShuffle);
+        const container = document.getElementById('quiz-container');
+        const lettersP1 = ['A', 'B', 'C', 'D'];
+        const lettersP2 = ['a', 'b', 'c', 'd'];
+        let html = '';
+
+        // Render Phần I
+        if (currentExam.part1.length > 0) {
+            html += `<div class="section-title">PHẦN I. TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN</div>`;
+            currentExam.part1.forEach((q, idx) => {
+                html += `
+                <div class="question-box" id="p1-box-${idx}">
+                    <div class="question-text">Câu ${idx + 1}. ${q.question}</div>
+                    <div class="options-grid">
+                        ${q.options.map((opt, oIdx) => `
+                            <label class="option-label" id="p1-opt-${idx}-${oIdx}">
+                                <input type="radio" name="p1-${idx}" value="${oIdx}">
+                                <span><strong>${lettersP1[oIdx]}.</strong> ${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div class="explanation" id="p1-exp-${idx}"><strong>Giải thích:</strong> ${q.explanation}</div>
+                </div>`;
+            });
+        }
+
+        // Render Phần II
+        if (currentExam.part2.length > 0) {
+            html += `<div class="section-title">PHẦN II. TRẮC NGHIỆM ĐÚNG SAI</div>`;
+            currentExam.part2.forEach((q, idx) => {
+                html += `
+                <div class="question-box" id="p2-box-${idx}">
+                    <div class="question-text">Câu ${idx + 1}. ${q.stem}</div>
+                    <table class="tf-table">
+                        <thead>
+                            <tr>
+                                <th>Mệnh đề</th>
+                                <th class="center">Đúng</th>
+                                <th class="center">Sai</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${q.statements.map((st, sIdx) => `
+                                <tr id="p2-row-${idx}-${sIdx}">
+                                    <td><strong>${lettersP2[sIdx]})</strong> ${st.text}</td>
+                                    <td class="center"><input type="radio" name="p2-${idx}-${sIdx}" value="true"></td>
+                                    <td class="center"><input type="radio" name="p2-${idx}-${sIdx}" value="false"></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    <div class="explanation" id="p2-exp-${idx}"><strong>Giải thích:</strong> ${q.explanation}</div>
+                </div>`;
+            });
+        }
+
+        // Render Phần III
+        if (currentExam.part3.length > 0) {
+            html += `<div class="section-title">PHẦN III. TRẮC NGHIỆM TRẢ LỜI NGẮN</div>`;
+            currentExam.part3.forEach((q, idx) => {
+                html += `
+                <div class="question-box" id="p3-box-${idx}">
+                    <div class="question-text">Câu ${idx + 1}. ${q.question}</div>
+                    <input type="text" class="short-input" id="p3-input-${idx}" placeholder="Nhập đáp số...">
+                    <div class="explanation" id="p3-exp-${idx}"><strong>Đáp án chuẩn: ${q.answer}</strong> — ${q.explanation}</div>
+                </div>`;
+            });
+        }
+
+        container.innerHTML = html;
+        document.getElementById('result-banner').style.display = 'none';
+        startTimer();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function gradeExam() {
+        clearInterval(timerInterval);
+        let totalScore = 0;
+        let maxScore = 0;
+
+        // Chấm Phần I (0.25đ / câu)
+        currentExam.part1.forEach((q, idx) => {
+            maxScore += 0.25;
+            const selected = document.querySelector(`input[name="p1-${idx}"]:checked`);
+            const correctLabel = document.getElementById(`p1-opt-${idx}-${q.answer}`);
+            correctLabel.classList.add('correct');
+
+            if (selected) {
+                const val = parseInt(selected.value);
+                if (val === q.answer) {
+                    totalScore += 0.25;
+                } else {
+                    document.getElementById(`p1-opt-${idx}-${val}`).classList.add('wrong');
+                }
+            }
+            document.getElementById(`p1-exp-${idx}`).style.display = 'block';
+        });
+
+        // Chấm Phần II (Thang điểm BGD: 0.1 - 0.25 - 0.5 - 1.0)
+        const tfScale = [0, 0.1, 0.25, 0.5, 1.0];
+        currentExam.part2.forEach((q, idx) => {
+            maxScore += 1.0;
+            let correctCount = 0;
+            q.statements.forEach((st, sIdx) => {
+                const selected = document.querySelector(`input[name="p2-${idx}-${sIdx}"]:checked`);
+                const row = document.getElementById(`p2-row-${idx}-${sIdx}`);
+                if (selected && (selected.value === 'true') === st.isTrue) {
+                    correctCount++;
+                    row.classList.add('correct');
+                } else {
+                    row.classList.add('wrong');
+                }
+            });
+            totalScore += tfScale[correctCount];
+            document.getElementById(`p2-exp-${idx}`).style.display = 'block';
+        });
+
+        // Chấm Phần III (0.25đ / câu)
+        currentExam.part3.forEach((q, idx) => {
+            maxScore += 0.25;
+            const inputEl = document.getElementById(`p3-input-${idx}`);
+            const userVal = inputEl.value.trim().replace(',', '.');
+            const correctVal = q.answer.trim().replace(',', '.');
+
+            if (userVal !== '' && parseFloat(userVal) === parseFloat(correctVal)) {
+                totalScore += 0.25;
+                inputEl.classList.add('correct');
+            } else {
+                inputEl.classList.add('wrong');
+            }
+            document.getElementById(`p3-exp-${idx}`).style.display = 'block';
+        });
+
+        const banner = document.getElementById('result-banner');
+        banner.style.display = 'block';
+        banner.innerHTML = `MÃ ĐỀ ${document.getElementById('exam-code').innerText} — KẾT QUẢ: ${totalScore.toFixed(2)} / ${maxScore.toFixed(2)} điểm`;
+        banner.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Mặc định load đề gốc khi mở trang (đổi thành true nếu muốn tự động trộn ngay khi mở)
+    startExam(false);
+</script>
+
+</body>
+</html>
